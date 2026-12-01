@@ -13,6 +13,16 @@ public class ProductService {
 
     private Long nextId = 1L;
 
+    public ProductService(){
+        products.add(new DigitalProduct(
+                nextId++, "E-book", 19.99, "download/e-book.pdf", 2.4
+        ));
+
+        products.add(new PhysicalProduct(
+                nextId++, "mouse", 49.99, 0.3, "2x3x5cm"
+        ));
+    }
+
     public List<Product> getAllProducts(){
         return products;
     }
