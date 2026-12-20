@@ -1,6 +1,6 @@
 //A PhysicalProduct IS-A Product because it contains all the attributes of a Product
 //A ShoppingCart HAS-A Product
-package uk.ac.westminster.products_api;
+package uk.ac.westminster.products_api.model;
 
 public class PhysicalProduct extends Product implements Discountable{
 

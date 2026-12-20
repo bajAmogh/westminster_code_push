@@ -11,28 +11,33 @@ class Product {
     + getPrice() : double
 }
 
-class ProductService {
-- products : List<Product>
-- nextId : Long
-+ getAllProducts() : List<Product>
-+ getProductById(id : Long) : Optional<Product>
-+ addProduct(product : Product) : Product
-+ deleteProduct(id : Long) : void
-+ findByName(name : String) : List<Product>
-}
 
 class ProductController {
 - productService : ProductService
-+ getAllProducts() : List<Product>
-+ getProductById(id : Long) : Product
-+ addProduct(product : Product) : Product
-+ deleteProduct(id : Long) : void
++ getAll() : List<Product>
 }
 
-' ..> is a dependency: DASHED line, open arrow
-ProductController ..> ProductService
+class ProductService {
+- repository : ProductRepository
++ findById(id : Long) : Product
+}
 
-' --> is an association: SOLID line
-ProductService --> Product
+interface ProductRepository {
++ findAll() : List<Product>
++ findById(id : Long) : Optional<Product>
++ save(product : Product) : Product
++ delete(id : Long) : void
+}
+
+class InMemoryProductRepository {
+- store : Map<Long, Product>
+- nextId : Long
+}
+
+' <|.. realisation (implements): DASHED with hollow triangle
+ProductRepository <|.. InMemoryProductRepository
+' ..> dependency (uses): DOTTED with open arrowhead
+ProductController ..> ProductService
+ProductService ..> ProductRepository
 
 @enduml
