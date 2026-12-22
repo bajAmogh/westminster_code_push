@@ -1,0 +1,188 @@
+@startuml
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "controller" {
+  class ProductController <<RestController>> {
+    - productService : ProductService
+    + ProductController(productService : ProductService)
+    + getAllProducts() : List<Product>
+    + getProductById(id : Long) : Product
+    + addProduct(product : DigitalProduct) : Product
+    + deleteProduct(id : Long) : void
+  }
+  class CustomerController <<RestController>> {
+    + getById(id : Long) : Customer
+  }
+  class HelloController <<RestController>> {
+    + hello() : String
+    + status() : String
+    + goodbye() : String
+  }
+  class InfoController <<RestController>> {
+    + getInfo() : String
+  }
+}
+
+package "service" {
+  class ProductService <<Service>> {
+    - productRepository : ProductRepository
+    + ProductService(repository : ProductRepository)
+    + findAll() : List<Product>
+    + findById(id : Long) : Product
+    + addProduct(product : Product) : Product
+    + deleteProduct(id : Long) : void
+  }
+}
+
+package "repository" {
+  interface ProductRepository {
+    + findAll() : List<Product>
+    + findById(id : Long) : Optional<Product>
+    + save(product : Product) : Product
+    + delete(id : Long) : void
+  }
+  class InMemoryProductRepository <<Repository>> {
+    - store : Map<Long, Product>
+    - nextId : Long
+    + InMemoryProductRepository()
+    + findAll() : List<Product>
+    + findById(id : Long) : Optional<Product>
+    + save(product : Product) : Product
+    + delete(id : Long) : void
+  }
+}
+
+package "exception" {
+  class ProductNotFoundException {
+    + ProductNotFoundException(id : Long)
+  }
+  class GlobalExceptionHandler <<ControllerAdvice>> {
+    + handleNotFound(ex : ProductNotFoundException) : ResponseEntity<ErrorResponse>
+  }
+  class ErrorResponse {
+    - message : String
+    - status : int
+    - timestamp : LocalDateTime
+    + ErrorResponse(message : String, status : int)
+    + getMessage() : String
+    + getStatus() : int
+    + getTimestamp() : LocalDateTime
+  }
+  class RuntimeException
+}
+
+package "model" {
+  abstract class Product {
+    - id : Long
+    - name : String
+    - price : double
+    + Product(id : Long, name : String, price : double)
+    + Product()
+    + getId() : Long
+    + getName() : String
+    + getPrice() : double
+    + setId(id : Long) : void
+    + setName(name : String) : void
+    + setPrice(price : double) : void
+    {abstract} + getSummary() : String
+  }
+  class DigitalProduct {
+    - downloadUrl : String
+    - fileSizeMB : double
+    - discountedPrice : double
+    + DigitalProduct(id : Long, name : String, price : double, downloadUrl : String, fileSizeMB : double)
+    + getDownloadUrl() : String
+    + getFileSizeMB() : double
+    + getSummary() : String
+    + applyDiscount(rate : double) : void
+    + getDiscountedPrice() : double
+  }
+  class PhysicalProduct {
+    - weightKg : double
+    - dimensions : String
+    - discountedPrice : double
+    + PhysicalProduct(id : Long, name : String, price : double, weightKg : double, dimensions : String)
+    + getWeightKg() : double
+    + getDimensions() : String
+    + getSummary() : String
+    + applyDiscount(rate : double) : void
+    + getDiscountedPrice() : double
+  }
+  interface Discountable {
+    + applyDiscount(rate : double) : void
+    + getDiscountedPrice() : double
+  }
+  class Customer {
+    - id : Long
+    - name : String
+    - email : String
+    - address : Address
+    + Customer()
+    + Customer(id : Long, name : String, email : String, address : Address)
+    + getId() : Long
+    + getName() : String
+    + getEmail() : String
+    + getAddress() : Address
+  }
+  class Address {
+    - street : String
+    - city : String
+    - postcode : String
+    + Address()
+    + Address(street : String, city : String, postcode : String)
+    + getStreet() : String
+    + getCity() : String
+    + getPostcode() : String
+  }
+  class Person {
+    - name : String
+    - email : String
+    + Person()
+    + Person(name : String)
+    + getName() : String
+    + setName(name : String) : void
+    + getEmail() : String
+  }
+}
+
+' Generalisation: solid line with hollow triangle pointing to the parent.
+Product <|-- DigitalProduct
+Product <|-- PhysicalProduct
+RuntimeException <|-- ProductNotFoundException
+
+' Realisation: dashed line with hollow triangle pointing to the interface.
+Discountable <|.. DigitalProduct
+Discountable <|.. PhysicalProduct
+ProductRepository <|.. InMemoryProductRepository
+
+' Associations: a class has a collaborator field of this type.
+ProductController --> ProductService : productService
+ProductService --> ProductRepository : productRepository
+
+' Dependencies: uses, constructs, returns or throws a type without storing it as a field.
+CustomerController ..> Customer : creates
+CustomerController ..> Address : creates
+ProductController ..> DigitalProduct : request body
+ProductService ..> ProductNotFoundException : throws
+GlobalExceptionHandler ..> ProductNotFoundException : handles
+GlobalExceptionHandler ..> ErrorResponse : returns
+ProductRepository ..> Product : uses
+Customer --> Address : address
+
+note bottom of Person
+  Present in the source model package;
+  currently not used by a controller or service.
+end note
+note bottom of CustomerController
+  Current implementation constructs Customer and Address
+  directly; it does not delegate to a CustomerService.
+end note
+note bottom of ProductRepository
+  Implemented by InMemoryProductRepository.
+end note
+@enduml
